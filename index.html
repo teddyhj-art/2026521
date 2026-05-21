@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 치평중 미술수업 - AI 프롬프트 & 스케치 워크스페이스</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 antialiased font-sans">
+
+    <header class="bg-indigo-600 text-white shadow-md sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap justify-between items-center">
+            <h1 class="text-xl font-bold flex items-center gap-2">🎨 상상 미술 교실 <span class="text-xs bg-indigo-500 px-2 py-1 rounded">AI & Drawing</span></h1>
+            <nav class="flex gap-2 mt-2 sm:mt-0">
+                <button onclick="switchTab('idea')" class="nav-btn px-3 py-1.5 rounded-md bg-indigo-700 font-medium text-sm transition">1. 아이디어 구상</button>
+                <button onclick="switchTab('sketch')" class="nav-btn px-3 py-1.5 rounded-md text-sm font-medium hover:bg-indigo-500 transition">2. 내 손그림</button>
+                <button onclick="switchTab('report')" class="nav-btn px-3 py-1.5 rounded-md text-sm font-medium hover:bg-indigo-500 transition">3. 보고서/제출</button>
+                <button onclick="switchTab('admin')" class="nav-btn px-3 py-1.5 rounded-md text-sm font-medium bg-gray-700 hover:bg-gray-600 transition">교사용 관리</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 py-8">
+        
+        <section id="tab-idea" class="tab-content active space-y-6">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                <h2 class="text-2xl font-bold text-gray-900 mb-2">1. 나의 스케치북 & 스토리 노트</h2>
+                <p class="text-gray-600 text-sm mb-4">초현실주의 데페이즈망 기법으로 나만의 독창적인 세계를 구상하세요.</p>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-semibold mb-1">① 작품 속에 등장하는 나를 상징하는 오브제</label>
+                        <input type="text" id="input-objet" placeholder="예: 푸른 모래시계, 날개 달린 사과" class="w-full p-2.5 border border-gray-300 rounded-md focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-1">② 데페이즈망 기법을 활용한 나의 작품 속 이야기</label>
+                        <textarea id="input-story" rows="4" placeholder="어떤 낯선 장소에 오브제를 배치하고 어떤 느낌을 전달하고 싶은지 자유롭게 설명해 보세요." class="w-full p-2.5 border border-gray-300 rounded-md focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+                    </div>
+                </div>
+
+                <div class="mt-6 pt-6 border-t border-gray-100 flex justify-end">
+                    <button onclick="generateAIPrompt()" id="btn-ai" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-5 py-2.5 rounded-md shadow-sm transition">✨ AI 상상 조각들 자동 조립하기</button>
+                </div>
+
+                <div class="mt-6 p-4 bg-gray-50 rounded-lg border border-gray-200 space-y-3">
+                    <h3 class="font-bold text-gray-700">🌐 AI 다국어 최적화 결과</h3>
+                    <div>
+                        <span class="text-xs bg-blue-100 text-blue-800 px-2 py-0.5 rounded font-bold">국문 정밀화</span>
+                        <p id="res-ko" class="text-sm text-gray-600 mt-1 italic">작성된 이야기가 없습니다.</p>
+                    </div>
+                    <div>
+                        <span class="text-xs bg-green-100 text-green-800 px-2 py-0.5 rounded font-bold">영문 프롬프트 (이미지 생성용)</span>
+                        <p id="res-en" class="text-sm text-gray-600 mt-1 italic">작성된 프롬프트가 없습니다.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="tab-sketch" class="tab-content space-y-6">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                <h2 class="text-2xl font-bold text-gray-900 mb-2">2. 내 아이디어 구상 스케치</h2>
+                <p class="text-gray-600 text-sm mb-4">태블릿 펜이나 손가락으로 그림을 그리거나 구도를 잡으세요.</p>
+
+                <div class="border border-gray-300 rounded-lg p-2 bg-gray-100 flex flex-col items-center">
+                    <div class="w-full flex gap-4 mb-2 items-center text-sm flex-wrap">
+                        <label class="flex items-center gap-1">색상: <input type="color" id="brush-color" class="w-8 h-8 rounded border-0 cursor-pointer"></label>
+                        <label class="flex items-center gap-1">두께: <input type="range" id="brush-size" min="1" max="20" value="5" class="w-24"></label>
+                        <button onclick="clearCanvas()" class="ml-auto bg-gray-500 text-white px-3 py-1 rounded text-xs hover:bg-gray-600">모두 지우기</button>
+                    </div>
+                    <canvas id="paintCanvas" width="600" height="400" class="bg-white rounded-md shadow-inner max-w-full cursor-crosshair border border-gray-200 touch-none"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section id="tab-report" class="tab-content space-y-6">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 space-y-4">
+                <div class="flex justify-between items-center border-b pb-4">
+                    <h2 class="text-2xl font-bold text-gray-900">상상 미술 활동 보고서</h2>
+                    <button onclick="window.print()" class="bg-green-600 text-white px-4 py-2 rounded-md text-sm hover:bg-green-700 transition">📄 PDF로 저장/출력</button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4 bg-gray-50 p-4 rounded-md">
+                    <div><label class="text-xs text-gray-500 block">소속 (학년/반)</label><input type="text" id="student-grade" placeholder="예: 3학년 1반" class="w-full bg-transparent font-medium border-b border-gray-300 focus:outline-none focus:border-indigo-500"></div>
+                    <div><label class="text-xs text-gray-500 block">이름</label><input type="text" id="student-name" placeholder="홍길동" class="w-full bg-transparent font-medium border-b border-gray-300 focus:outline-none focus:border-indigo-500"></div>
+                </div>
+
+                <div class="space-y-2">
+                    <label class="font-semibold text-sm block">3. 상상 미술 후기 (배운 점과 느낀 점)</label>
+                    <textarea id="input-reflection" rows="4" placeholder="AI 프롬프트를 만들고 드로잉을 하며 느낀 점을 서술하세요." class="w-full p-2.5 border border-gray-300 rounded-md focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+                </div>
+
+                <div class="pt-4 flex justify-center">
+                    <button onclick="submitAssignment()" id="btn-submit" class="bg-indigo-600 text-white font-bold px-8 py-3 rounded-lg shadow hover:bg-indigo-700 transition w-full sm:w-auto">🚀 선생님에게 온라인 제출하기</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="tab-admin" class="tab-content space-y-6">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                <h2 class="text-2xl font-bold text-red-600 mb-4">교사 관리자 인증</h2>
+                <div id="admin-auth" class="space-y-3">
+                    <p class="text-sm text-gray-600">학생들의 제출 현황을 확인하려면 비밀번호를 입력하세요.</p>
+                    <input type="password" id="admin-pw" placeholder="비밀번호 입력" class="p-2 border border-gray-300 rounded-md mr-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <button onclick="loadAdminDashboard()" class="bg-gray-800 text-white px-4 py-2 rounded-md hover:bg-gray-700 transition">인증 및 조회</button>
+                </div>
+                
+                <div id="admin-panel" class="hidden space-y-4 pt-4 border-t border-gray-100">
+                    <h3 class="text-lg font-bold text-gray-900">실시간 학생 제출물 관리 대장</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left text-gray-500">
+                            <thead class="text-xs text-gray-700 uppercase bg-gray-50">
+                                <tr>
+                                    <th class="px-4 py-3">제출시간</th>
+                                    <th class="px-4 py-3">반</th>
+                                    <th class="px-4 py-3">이름</th>
+                                    <th class="px-4 py-3">한글스토리</th>
+                                    <th class="px-4 py-3">소감문</th>
+                                    <th class="px-4 py-3">스케치 링크</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-table-body">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // ⚠️ 중요: 본인이 배포한 구글 앱스 스크립트(GAS) 웹 앱 웹 URL을 여기에 반드시 붙여넣으세요!
+        const GAS_URL = "https://script.google.com/macros/s/AKfycbwguNj-goc17VFHY4O_JO78bHVto9tUD61mmFby1V9_BG_71mQ6QSnv3ehh4y-PMI6J/exec";
+
+        // 탭 전환 기능
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.getElementById('tab-' + tabId).classList.add('active');
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('bg-indigo-700', 'bg-gray-700'));
+            event.currentTarget.classList.add(tabId === 'admin' ? 'bg-gray-700' : 'bg-indigo-700');
+        }
+
+        // 입력 데이터 LocalStorage 자동 저장 기능 (휘발 방지)
+        const fields = ['input-objet', 'input-story', 'student-grade', 'student-name', 'input-reflection'];
+        fields.forEach(id => {
+            const el = document.getElementById(id);
+            if(localStorage.getItem(id)) el.value = localStorage.getItem(id);
+            el.addEventListener('input', (e) => localStorage.setItem(id, e.target.value));
+        });
+
+        // 캔버스 드로잉 구현 (마우스 + 모바일/태블릿 터치 완벽 대응)
+        const canvas = document.getElementById('paintCanvas');
+        const ctx = canvas.getContext('2d');
+        let painting = false;
+
+        function getCoordinates(e) {
+            const rect = canvas.getBoundingClientRect();
+            if (e.touches && e.touches.length > 0) {
+                return { x: e.touches[0].clientX - rect.left, y: e.touches[0].clientY - rect.top };
+            }
+            return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+        }
+
+        function startPosition(e) { painting = true; draw(e); }
+        function finishedPosition() { painting = false; ctx.beginPath(); }
+        function draw(e) {
+            if (!painting) return;
+            if (e.cancelable) e.preventDefault(); // 터치 시 화면 스크롤 방지
+            
+            ctx.lineWidth = document.getElementById('brush-size').value;
+            ctx.lineCap = 'round';
+            ctx.strokeStyle = document.getElementById('brush-color').value;
+
+            const coord = getCoordinates(e);
+            ctx.lineTo(coord.x, coord.y);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(coord.x, coord.y);
+        }
+
+        // 마우스 이벤트
+        canvas.addEventListener('mousedown', startPosition);
+        canvas.addEventListener('mouseup', finishedPosition);
+        canvas.addEventListener('mousemove', draw);
+        // 터치 이벤트 (태블릿 기기 대응)
+        canvas.addEventListener('touchstart', startPosition);
+        canvas.addEventListener('touchend', finishedPosition);
+        canvas.addEventListener('touchmove', draw);
+
+        function clearCanvas() { ctx.clearRect(0, 0, canvas.width, canvas.height); }
+
+        // [기능 1] AI 프롬프트 조립 요청 (CORS 우회 반영)
+        function generateAIPrompt() {
+            const story = document.getElementById('input-story').value;
+            const objet = document.getElementById('input-objet').value;
+            if(!story || !objet) return alert("오브제와 이야기를 모두 입력해 주세요.");
+
+            const btn = document.getElementById('btn-ai');
+            btn.innerText = "⚡ AI가 조율 중...";
+            btn.disabled = true;
+
+            fetch(GAS_URL, {
+                method: "POST",
+                mode: "cors",
+                headers: { "Content-Type": "text/plain; charset=utf-8" }, // application/json 사용 시 차단됨
+                body: JSON.stringify({ action: "ai", text: `오브제: ${objet}, 스토리: ${story}` })
+            })
+            .then(res => res.json())
+            .then(res => {
+                if(res.status === "success") {
+                    document.getElementById('res-ko').innerText = res.aiData.ko;
+                    document.getElementById('res-en').innerText = res.aiData.en;
+                } else {
+                    alert("AI 요청에 실패했습니다: " + res.message);
+                }
+            })
+            .catch(err => console.error(err))
+            .finally(() => {
